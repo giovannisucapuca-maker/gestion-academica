@@ -1,3 +1,4 @@
+/* ---------- Vista admin / profesor ---------- */
 .barra-cupos {
   min-width: 110px;
 }
@@ -28,4 +29,27 @@
 }
 .lleno .relleno {
   background: var(--peligro);
+}
+
+/* ---------- Vista estudiante: etiqueta de vacantes ---------- */
+.vacantes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.vacantes.normal {
+  background: #dcfce7;
+  color: #166534;
+}
+.vacantes.alto {
+  background: #fef3c7;
+  color: #92400e;
+}
+.vacantes.lleno {
+  background: #fee2e2;
+  color: #991b1b;
 }

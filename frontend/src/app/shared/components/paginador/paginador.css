@@ -29,18 +29,38 @@
   border: 1px solid var(--borde);
   border-radius: 8px;
   background: white;
+  color: var(--texto);
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.botones-pagina button:hover:not(:disabled) {
+
+/* HOVER de los botones normales: fondo rosado suave + borde y texto del color principal */
+.botones-pagina button:hover:not(:disabled):not(.actual) {
   border-color: var(--primario);
-  color: var(--primario);
+  background: var(--primario-suave);
+  color: var(--primario-oscuro);
 }
+
+/* Página actual: fondo del color principal y texto blanco */
 .botones-pagina button.actual {
   border-color: var(--primario);
   background: var(--primario);
   color: white;
   font-weight: 700;
 }
+/* HOVER de la página actual: antes el texto se volvía del mismo color que el fondo (no se veía) */
+.botones-pagina button.actual:hover {
+  border-color: var(--primario-oscuro);
+  background: var(--primario-oscuro);
+  color: white;
+}
+
+/* Foco con teclado (Tab): un anillo visible */
+.botones-pagina button:focus-visible {
+  outline: 2px solid var(--primario);
+  outline-offset: 2px;
+}
+
 .botones-pagina button:disabled {
   opacity: 0.4;
   cursor: not-allowed;

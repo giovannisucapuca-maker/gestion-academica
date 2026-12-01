@@ -1,11 +1,20 @@
-<div class="barra-cupos" [class]="'barra-cupos ' + nivel()">
-  <div class="texto">
-    <span>{{ inscritos() }}/{{ cupos() }}</span>
-    @if (nivel() === 'lleno') {
-      <small>Lleno</small>
-    }
+@if (esEstudiante()) {
+  <!-- ESTUDIANTE: solo las vacantes disponibles -->
+  @let estado = estadoVacantes();
+  <span class="vacantes" [class]="'vacantes ' + estado.clase">
+    <i class="bi" [class]="'bi ' + estado.icono"></i> {{ estado.texto }}
+  </span>
+} @else {
+  <!-- ADMIN / PROFESOR: ocupación completa -->
+  <div class="barra-cupos" [class]="'barra-cupos ' + nivel()">
+    <div class="texto">
+      <span>{{ inscritos() }}/{{ cupos() }}</span>
+      @if (nivel() === 'lleno') {
+        <small>Lleno</small>
+      }
+    </div>
+    <div class="pista">
+      <div class="relleno" [style.width.%]="porcentaje()"></div>
+    </div>
   </div>
-  <div class="pista">
-    <div class="relleno" [style.width.%]="porcentaje()"></div>
-  </div>
-</div>
+}

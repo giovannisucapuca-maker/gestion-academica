@@ -1,7 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { formatDate } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
 import { ChartConfiguration } from 'chart.js';
 import { ReporteService } from '../../core/services/reporte.service';
+import { AuthService } from '../../core/services/auth.service';
 import { Reporte } from '../../core/models/reporte.model';
 import { Grafico } from '../../shared/components/grafico/grafico';
 import { IndicadorAsistencia } from '../../shared/components/indicador-asistencia/indicador-asistencia';
@@ -11,17 +12,22 @@ const AZUL = '#2a78d6';
 const AZUL_SUAVE = 'rgba(42, 120, 214, 0.12)';
 const ESTADO = { bien: '#0ca30c', aviso: '#fab219', critico: '#d03b3b' };
 
+// En la hoja impresa solo caben estas filas de "en riesgo" (para que entre en UNA página)
+const MAX_RIESGO_IMPRESION = 8;
+
 @Component({
   selector: 'app-reportes',
-  imports: [Grafico, IndicadorAsistencia],
+  imports: [Grafico, IndicadorAsistencia, DatePipe],
   templateUrl: './reportes.html',
   styleUrl: './reportes.css',
 })
 export class Reportes {
   private reporteService = inject(ReporteService);
+  private auth = inject(AuthService);
 
   datos = signal<Reporte | null>(null);
   generado = new Date();
+  generadoPor = this.auth.usuario()?.nombre ?? 'Administrador';
 
   constructor() {
     this.reporteService.obtener().subscribe((reporte) => this.datos.set(reporte));
@@ -181,8 +187,31 @@ export class Reportes {
     };
   });
 
+  // ================= DATOS PARA LA HOJA IMPRESA =================
+
+  // Estados de asistencia con su porcentaje, para la barra apilada del reporte impreso
+  estadosImpresion = computed(() => {
+    const d = this.datos();
+    if (!d) return [];
+    const e = d.asistencia_estados;
+    const total = e.presente + e.tarde + e.falta + e.justificada;
+    const pct = (v: number) => (total ? Math.round((v * 100) / total) : 0);
+    return [
+      { nombre: 'Presente', valor: e.presente, porcentaje: pct(e.presente), color: ESTADO.bien },
+      { nombre: 'Tarde', valor: e.tarde, porcentaje: pct(e.tarde), color: ESTADO.aviso },
+      { nombre: 'Falta', valor: e.falta, porcentaje: pct(e.falta), color: ESTADO.critico },
+      { nombre: 'Justificada', valor: e.justificada, porcentaje: pct(e.justificada), color: AZUL },
+    ];
+  });
+
+  // Solo las primeras filas de "en riesgo" (las que caben en la página)
+  riesgoImpresion = computed(() => this.datos()?.en_riesgo.slice(0, MAX_RIESGO_IMPRESION) ?? []);
+  riesgoRestante = computed(() => Math.max((this.datos()?.en_riesgo.length ?? 0) - MAX_RIESGO_IMPRESION, 0));
+
   imprimir(): void {
-    window.print();   // el navegador permite "Guardar como PDF"
+    this.generado = new Date();   // fecha y hora exactas de la impresión
+    // Damos un instante a Angular para actualizar la fecha antes de abrir el diálogo
+    setTimeout(() => window.print());   // el navegador permite "Guardar como PDF"
   }
 
   // Descarga la lista de estudiantes en riesgo como archivo CSV (se abre con Excel)

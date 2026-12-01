@@ -1,107 +1,253 @@
 @if (datos(); as d) {
-  <div class="encabezado">
-    <p class="gris">Generado el {{ generado.toLocaleString('es-PE') }}</p>
-    <div class="botones no-imprimir">
-      <button class="btn btn-outline" (click)="exportarCsv()" [disabled]="!d.en_riesgo.length">
-        <i class="bi bi-filetype-csv"></i> Exportar en riesgo
-      </button>
-      <button class="btn" (click)="imprimir()"><i class="bi bi-printer"></i> Imprimir / PDF</button>
-    </div>
-  </div>
-
-  <!-- INDICADORES -->
-  <div class="stats">
-    <div class="stat">
-      <i class="bi bi-mortarboard-fill icono rosa"></i>
-      <div><span>{{ d.totales.estudiantes }}</span>Estudiantes</div>
-    </div>
-    <div class="stat">
-      <i class="bi bi-person-video3 icono morado"></i>
-      <div><span>{{ d.totales.profesores }}</span>Profesores</div>
-    </div>
-    <div class="stat">
-      <i class="bi bi-journal-bookmark-fill icono azul"></i>
-      <div><span>{{ d.totales.cursos }}</span>Cursos</div>
-    </div>
-    <div class="stat">
-      <i class="bi bi-journal-check icono naranja"></i>
-      <div><span>{{ d.totales.matriculas }}</span>Matrículas</div>
-    </div>
-    <div class="stat">
-      <i class="bi bi-clipboard-check icono verde"></i>
-      <div>
-        <span>{{ d.totales.asistencia_promedio ?? '—' }}{{ d.totales.asistencia_promedio !== null ? '%' : '' }}</span>
-        Asistencia promedio
+  <!-- =====================================================
+       VISTA EN PANTALLA (gráficos interactivos)
+       ===================================================== -->
+  <div class="solo-pantalla">
+    <div class="encabezado">
+      <p class="gris">Generado el {{ generado | date: 'dd/MM/yyyy, HH:mm' }}</p>
+      <div class="botones">
+        <button class="btn btn-outline" (click)="exportarCsv()" [disabled]="!d.en_riesgo.length">
+          <i class="bi bi-filetype-csv"></i> Exportar en riesgo
+        </button>
+        <button class="btn" (click)="imprimir()"><i class="bi bi-printer"></i> Imprimir / PDF</button>
       </div>
     </div>
-  </div>
 
-  <!-- GRÁFICOS -->
-  <div class="graficos">
-    <section class="tarjeta">
-      <h3><i class="bi bi-bar-chart-fill"></i> Ocupación de cursos</h3>
-      <p class="gris subtitulo">% de cupos usados · los 10 cursos con más matriculados</p>
-      @if (graficoOcupacion(); as config) {
-        <app-grafico [config]="config" [alto]="300" />
-      }
-    </section>
+    <!-- INDICADORES -->
+    <div class="stats">
+      <div class="stat">
+        <i class="bi bi-mortarboard-fill icono rosa"></i>
+        <div><span>{{ d.totales.estudiantes }}</span>Estudiantes</div>
+      </div>
+      <div class="stat">
+        <i class="bi bi-person-video3 icono morado"></i>
+        <div><span>{{ d.totales.profesores }}</span>Profesores</div>
+      </div>
+      <div class="stat">
+        <i class="bi bi-journal-bookmark-fill icono azul"></i>
+        <div><span>{{ d.totales.cursos }}</span>Cursos</div>
+      </div>
+      <div class="stat">
+        <i class="bi bi-journal-check icono naranja"></i>
+        <div><span>{{ d.totales.matriculas }}</span>Matrículas</div>
+      </div>
+      <div class="stat">
+        <i class="bi bi-clipboard-check icono verde"></i>
+        <div>
+          <span>{{ d.totales.asistencia_promedio ?? '—' }}{{ d.totales.asistencia_promedio !== null ? '%' : '' }}</span>
+          Asistencia promedio
+        </div>
+      </div>
+    </div>
 
-    <section class="tarjeta">
-      <h3><i class="bi bi-graph-up"></i> Matrículas por día</h3>
-      <p class="gris subtitulo">Últimos 14 días</p>
-      @if (graficoMatriculas(); as config) {
-        <app-grafico [config]="config" [alto]="300" />
-      }
-    </section>
+    <!-- GRÁFICOS -->
+    <div class="graficos">
+      <section class="tarjeta">
+        <h3><i class="bi bi-bar-chart-fill"></i> Ocupación de cursos</h3>
+        <p class="gris subtitulo">% de cupos usados · los 10 cursos con más matriculados</p>
+        @if (graficoOcupacion(); as config) {
+          <app-grafico [config]="config" [alto]="300" />
+        }
+      </section>
 
-    <section class="tarjeta">
-      <h3><i class="bi bi-clipboard-data"></i> Asistencia por estado</h3>
-      <p class="gris subtitulo">Todos los registros de la institución</p>
-      @if (graficoEstados(); as config) {
-        <app-grafico [config]="config" [alto]="280" />
-      }
-    </section>
+      <section class="tarjeta">
+        <h3><i class="bi bi-graph-up"></i> Matrículas por día</h3>
+        <p class="gris subtitulo">Últimos 14 días</p>
+        @if (graficoMatriculas(); as config) {
+          <app-grafico [config]="config" [alto]="300" />
+        }
+      </section>
 
-    <section class="tarjeta">
-      <h3><i class="bi bi-percent"></i> Asistencia promedio por curso</h3>
-      <p class="gris subtitulo">
-        <span class="muestra critico"></span> debajo de 70% (en riesgo) ·
-        <span class="muestra normal"></span> 70% o más
-      </p>
-      @if (d.asistencia_por_curso.length) {
-        @if (graficoAsistenciaCurso(); as config) {
+      <section class="tarjeta">
+        <h3><i class="bi bi-clipboard-data"></i> Asistencia por estado</h3>
+        <p class="gris subtitulo">Todos los registros de la institución</p>
+        @if (graficoEstados(); as config) {
           <app-grafico [config]="config" [alto]="280" />
         }
-      } @else {
-        <p class="gris vacio">Aún no hay asistencias registradas.</p>
-      }
-    </section>
+      </section>
+
+      <section class="tarjeta">
+        <h3><i class="bi bi-percent"></i> Asistencia promedio por curso</h3>
+        <p class="gris subtitulo">
+          <span class="muestra critico"></span> debajo de 70% (en riesgo) ·
+          <span class="muestra normal"></span> 70% o más
+        </p>
+        @if (d.asistencia_por_curso.length) {
+          @if (graficoAsistenciaCurso(); as config) {
+            <app-grafico [config]="config" [alto]="280" />
+          }
+        } @else {
+          <p class="gris vacio">Aún no hay asistencias registradas.</p>
+        }
+      </section>
+    </div>
+
+    <!-- ESTUDIANTES EN RIESGO -->
+    <h3 class="titulo-riesgo"><i class="bi bi-exclamation-triangle-fill"></i> Estudiantes en riesgo por inasistencia ({{ d.en_riesgo.length }})</h3>
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr><th>Estudiante</th><th>Curso</th><th>Faltas</th><th>Asistencia</th></tr>
+        </thead>
+        <tbody>
+          @for (r of d.en_riesgo; track r.email + r.curso) {
+            <tr>
+              <td>
+                <strong>{{ r.estudiante }}</strong>
+                <small class="gris correo">{{ r.email }}</small>
+              </td>
+              <td>{{ r.curso }}</td>
+              <td>{{ r.faltas }}</td>
+              <td><app-indicador-asistencia [porcentaje]="r.porcentaje" /></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="gris">🎉 Ningún estudiante está en riesgo.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
   </div>
 
-  <!-- ESTUDIANTES EN RIESGO -->
-  <h3 class="titulo-riesgo"><i class="bi bi-exclamation-triangle-fill"></i> Estudiantes en riesgo por inasistencia ({{ d.en_riesgo.length }})</h3>
-  <div class="tabla-contenedor">
-    <table class="tabla">
-      <thead>
-        <tr><th>Estudiante</th><th>Curso</th><th>Faltas</th><th>Asistencia</th></tr>
-      </thead>
-      <tbody>
-        @for (r of d.en_riesgo; track r.email + r.curso) {
-          <tr>
-            <td>
-              <strong>{{ r.estudiante }}</strong>
-              <small class="gris correo">{{ r.email }}</small>
-            </td>
-            <td>{{ r.curso }}</td>
-            <td>{{ r.faltas }}</td>
-            <td><app-indicador-asistencia [porcentaje]="r.porcentaje" /></td>
-          </tr>
-        } @empty {
-          <tr><td colspan="4" class="gris">🎉 Ningún estudiante está en riesgo.</td></tr>
+  <!-- =====================================================
+       HOJA PARA IMPRIMIR / PDF (A4, una sola página)
+       Solo aparece al imprimir (clase .solo-impresion)
+       ===================================================== -->
+  <article class="solo-impresion hoja">
+    <!-- MEMBRETE -->
+    <header class="membrete">
+      <div class="logo">Z</div>
+      <div class="institucion">
+        <strong>ESCUELA DE EDUCACIÓN SUPERIOR TECNOLÓGICA PRIVADA ZEGEL</strong>
+        <span>Programa de estudios: Gestión de Sistemas de la Información</span>
+        <span>Sistema de Gestión Académica</span>
+      </div>
+      <div class="datos-reporte">
+        <span>Fecha: <strong>{{ generado | date: 'dd/MM/yyyy' }}</strong></span>
+        <span>Hora: <strong>{{ generado | date: 'HH:mm' }}</strong></span>
+        <span>Generado por: <strong>{{ generadoPor }}</strong></span>
+      </div>
+    </header>
+
+    <h1 class="titulo-hoja">REPORTE ACADÉMICO GENERAL</h1>
+
+    <!-- RESUMEN -->
+    <div class="resumen">
+      <div><strong>{{ d.totales.estudiantes }}</strong><span>Estudiantes</span></div>
+      <div><strong>{{ d.totales.profesores }}</strong><span>Profesores</span></div>
+      <div><strong>{{ d.totales.cursos }}</strong><span>Cursos</span></div>
+      <div><strong>{{ d.totales.matriculas }}</strong><span>Matrículas</span></div>
+      <div>
+        <strong>{{ d.totales.asistencia_promedio ?? '—' }}{{ d.totales.asistencia_promedio !== null ? '%' : '' }}</strong>
+        <span>Asistencia promedio</span>
+      </div>
+    </div>
+
+    <div class="dos-columnas">
+      <!-- OCUPACIÓN -->
+      <section>
+        <h2>1. Ocupación de cursos</h2>
+        <table class="tabla-hoja">
+          <thead>
+            <tr><th>Curso</th><th class="num">Matric. / Cupos</th><th>Ocupación</th></tr>
+          </thead>
+          <tbody>
+            @for (o of d.ocupacion; track o.curso) {
+              <tr>
+                <td>{{ o.curso }}</td>
+                <td class="num">{{ o.inscritos }} / {{ o.cupos }}</td>
+                <td>
+                  <div class="mini-barra"><div [style.width.%]="o.porcentaje"></div></div>
+                  <small>{{ o.porcentaje }}%</small>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3">Sin cursos registrados.</td></tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ASISTENCIA POR CURSO -->
+      <section>
+        <h2>2. Asistencia promedio por curso</h2>
+        <table class="tabla-hoja">
+          <thead>
+            <tr><th>Curso</th><th>Asistencia</th></tr>
+          </thead>
+          <tbody>
+            @for (a of d.asistencia_por_curso; track a.curso) {
+              <tr>
+                <td>{{ a.curso }}</td>
+                <td>
+                  <div class="mini-barra" [class.riesgo]="a.porcentaje < 70">
+                    <div [style.width.%]="a.porcentaje"></div>
+                  </div>
+                  <small [class.texto-riesgo]="a.porcentaje < 70">{{ a.porcentaje }}%</small>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="2">Aún no hay asistencias registradas.</td></tr>
+            }
+          </tbody>
+        </table>
+        <p class="nota">En rojo: cursos con menos de 70 % de asistencia.</p>
+      </section>
+    </div>
+
+    <!-- ESTADOS DE ASISTENCIA -->
+    <section>
+      <h2>3. Distribución de la asistencia</h2>
+      <div class="barra-estados">
+        @for (e of estadosImpresion(); track e.nombre) {
+          @if (e.porcentaje > 0) {
+            <div [style.width.%]="e.porcentaje" [style.background]="e.color"></div>
+          }
         }
-      </tbody>
-    </table>
-  </div>
+      </div>
+      <div class="leyenda">
+        @for (e of estadosImpresion(); track e.nombre) {
+          <span><i [style.background]="e.color"></i> {{ e.nombre }}: <strong>{{ e.valor }}</strong> ({{ e.porcentaje }}%)</span>
+        }
+      </div>
+    </section>
+
+    <!-- EN RIESGO -->
+    <section>
+      <h2>4. Estudiantes en riesgo por inasistencia ({{ d.en_riesgo.length }})</h2>
+      <table class="tabla-hoja">
+        <thead>
+          <tr><th>Estudiante</th><th>Correo</th><th>Curso</th><th class="num">Faltas</th><th class="num">Asistencia</th></tr>
+        </thead>
+        <tbody>
+          @for (r of riesgoImpresion(); track r.email + r.curso) {
+            <tr>
+              <td>{{ r.estudiante }}</td>
+              <td>{{ r.email }}</td>
+              <td>{{ r.curso }}</td>
+              <td class="num">{{ r.faltas }}</td>
+              <td class="num texto-riesgo">{{ r.porcentaje }}%</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5">Ningún estudiante está en riesgo.</td></tr>
+          }
+        </tbody>
+      </table>
+      @if (riesgoRestante() > 0) {
+        <p class="nota">… y {{ riesgoRestante() }} más. La lista completa se obtiene con "Exportar en riesgo" (CSV).</p>
+      }
+    </section>
+
+    <!-- FIRMA Y PIE -->
+    <div class="firma">
+      <div class="linea"></div>
+      <span>Coordinación Académica</span>
+    </div>
+
+    <footer class="pie">
+      <span>Sistema de Gestión Académica · Zegel</span>
+      <span>Documento generado automáticamente el {{ generado | date: 'dd/MM/yyyy HH:mm' }}</span>
+    </footer>
+  </article>
 } @else {
   <p class="gris"><i class="bi bi-hourglass-split"></i> Generando reporte...</p>
 }

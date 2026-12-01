@@ -308,23 +308,36 @@ th.ordenado[data-direccion='desc']::after {
 
 /* =========================================================
    IMPRESIÓN (botón "Imprimir / PDF" de Reportes)
+   En pantalla se ve .solo-pantalla · al imprimir se ve .solo-impresion
    ========================================================= */
+.solo-impresion {
+  display: none;
+}
+
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
   .sidebar,
-  .topbar .boton-menu,
-  .no-imprimir {
+  .topbar,
+  .no-imprimir,
+  .solo-pantalla {
     display: none !important;
+  }
+  .solo-impresion {
+    display: block !important;
   }
   .principal {
     margin-left: 0 !important;
   }
+  .contenido {
+    padding: 0 !important;
+  }
   body {
     background: white;
-  }
-  .tarjeta,
-  .stat,
-  .tabla-contenedor {
-    box-shadow: none;
-    break-inside: avoid;
+    /* imprime también los colores de fondo (barras, membrete) */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

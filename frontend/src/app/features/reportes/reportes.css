@@ -1,3 +1,6 @@
+/* =========================================================
+   VISTA EN PANTALLA
+   ========================================================= */
 .stats {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
@@ -44,4 +47,208 @@
   .graficos {
     grid-template-columns: 1fr;
   }
+}
+
+/* =========================================================
+   HOJA IMPRESA (A4, una página)
+   Solo se ve al imprimir: .solo-impresion está en styles.css
+   ========================================================= */
+.hoja {
+  font-size: 9.5pt;
+  color: #111827;
+  line-height: 1.35;
+}
+
+/* ----- Membrete ----- */
+.membrete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--primario);
+}
+.logo {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--primario);
+  color: white;
+  font-size: 26pt;
+  font-weight: 800;
+}
+.institucion {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.institucion strong {
+  font-size: 10.5pt;
+}
+.institucion span {
+  color: #4b5563;
+  font-size: 8.5pt;
+}
+.datos-reporte {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: #4b5563;
+  font-size: 8.5pt;
+}
+
+.titulo-hoja {
+  margin: 10px 0 8px;
+  text-align: center;
+  font-size: 13pt;
+  letter-spacing: 1px;
+}
+
+/* ----- Resumen ----- */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.resumen div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 4px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: #f9fafb;
+}
+.resumen strong {
+  color: var(--primario);
+  font-size: 14pt;
+}
+.resumen span {
+  color: #4b5563;
+  font-size: 8pt;
+}
+
+/* ----- Secciones ----- */
+.hoja section {
+  margin-bottom: 9px;
+  break-inside: avoid;
+}
+.hoja h2 {
+  margin: 0 0 4px;
+  padding-left: 6px;
+  border-left: 3px solid var(--primario);
+  font-size: 10pt;
+}
+.dos-columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ----- Tablas compactas ----- */
+.tabla-hoja {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tabla-hoja th,
+.tabla-hoja td {
+  padding: 2.5px 5px;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  vertical-align: middle;
+}
+.tabla-hoja th {
+  background: #f3f4f6;
+  font-size: 8pt;
+  text-transform: uppercase;
+}
+.tabla-hoja td:last-child {
+  white-space: nowrap;   /* la mini barra y su % siempre en la misma línea */
+}
+.tabla-hoja .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ----- Mini barras (reemplazan a los gráficos en papel) ----- */
+.mini-barra {
+  display: inline-block;
+  width: 60px;
+  height: 7px;
+  margin-right: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e5e7eb;
+  vertical-align: middle;
+}
+.mini-barra div {
+  height: 100%;
+  background: #2a78d6;
+}
+.mini-barra.riesgo div {
+  background: #d03b3b;
+}
+.texto-riesgo {
+  color: #d03b3b;
+  font-weight: 700;
+}
+
+/* ----- Distribución de asistencia ----- */
+.barra-estados {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e5e7eb;
+}
+.barra-estados div + div {
+  border-left: 2px solid white;
+}
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+  font-size: 8.5pt;
+}
+.leyenda i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.nota {
+  margin: 3px 0 0;
+  color: #6b7280;
+  font-size: 8pt;
+  font-style: italic;
+}
+
+/* ----- Firma y pie ----- */
+.firma {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 220px;
+  margin: 26px 0 0 auto;
+  font-size: 8.5pt;
+}
+.firma .linea {
+  width: 100%;
+  margin-bottom: 3px;
+  border-top: 1px solid #111827;
+}
+.pie {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--borde);
+  color: #6b7280;
+  font-size: 7.5pt;
 }

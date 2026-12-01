@@ -15,7 +15,8 @@ const SELECT_CURSOS = "
     FROM cursos c
     LEFT JOIN usuarios u ON u.id = c.profesor_id";
 
-function validar_curso(array $d, array $usuario): array
+// Solo el ADMIN crea y edita cursos, por eso el profesor siempre viene del formulario
+function validar_curso(array $d): array
 {
     $nombre   = trim($d["nombre"] ?? "");
     $creditos = (int) ($d["creditos"] ?? 0);
@@ -25,9 +26,7 @@ function validar_curso(array $d, array $usuario): array
         responder(400, ["mensaje" => "Nombre (mín. 3 letras), créditos (1 a 6) y cupos son obligatorios"]);
     }
 
-    $profesorId = $usuario["rol"] === "profesor"
-        ? $usuario["sub"]
-        : (isset($d["profesor_id"]) ? (int) $d["profesor_id"] : null);
+    $profesorId = !empty($d["profesor_id"]) ? (int) $d["profesor_id"] : null;
 
     return [$nombre, trim($d["descripcion"] ?? ""), $creditos, $cupos, $profesorId];
 }
@@ -45,6 +44,7 @@ function buscar_curso(PDO $conexion, int $id): array
 
 switch ($metodo) {
     case "GET":
+        // Ver cursos: cualquier usuario logueado
         if ($id) {
             responder(200, buscar_curso($conexion, $id));
         }
@@ -52,8 +52,8 @@ switch ($metodo) {
         responder(200, $cursos);
 
     case "POST":
-        exigir_rol($usuario, ["admin", "profesor"]);
-        $datos = validar_curso(leer_json(), $usuario);
+        exigir_rol($usuario, ["admin"]);   // solo el administrador crea cursos
+        $datos = validar_curso(leer_json());
         $stmt = $conexion->prepare(
             "INSERT INTO cursos (nombre, descripcion, creditos, cupos, profesor_id) VALUES (?, ?, ?, ?, ?)"
         );
@@ -61,10 +61,10 @@ switch ($metodo) {
         responder(201, buscar_curso($conexion, (int) $conexion->lastInsertId()));
 
     case "PUT":
-        exigir_rol($usuario, ["admin", "profesor"]);
+        exigir_rol($usuario, ["admin"]);   // solo el administrador edita cursos
         if (!$id) responder(400, ["mensaje" => "Falta el id del curso"]);
         $actual = buscar_curso($conexion, $id);
-        $datos = validar_curso(leer_json(), $usuario);
+        $datos = validar_curso(leer_json());
 
         // $datos[3] = cupos nuevos
         if ($datos[3] < (int) $actual["inscritos"]) {

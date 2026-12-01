@@ -9,7 +9,7 @@
         <span><i class="bi bi-award"></i> {{ c.creditos }} créditos</span>
         <span><i class="bi bi-people"></i> {{ c.cupos }} cupos</span>
       </div>
-      <a class="btn btn-sm btn-outline" [routerLink]="['/cursos', c.id, 'editar']"><i class="bi bi-pencil"></i> Editar</a>
+      <a class="btn btn-sm btn-outline" [routerLink]="['/cursos', c.id]"><i class="bi bi-eye"></i> Ver curso</a>
     </div>
   } @empty {
     <p class="gris">Aún no tienes cursos asignados.</p>

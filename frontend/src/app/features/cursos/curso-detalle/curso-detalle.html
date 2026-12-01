@@ -13,8 +13,11 @@
 
       <div class="botones">
         <a class="btn btn-outline" routerLink="/cursos"><i class="bi bi-arrow-left"></i> Volver</a>
-        <a *appHasRole="['admin', 'profesor']" class="btn" [routerLink]="['/cursos', c.id, 'editar']">
+        <a *appHasRole="['admin']" class="btn" [routerLink]="['/cursos', c.id, 'editar']">
           <i class="bi bi-pencil"></i> Editar
+        </a>
+        <a *appHasRole="['profesor']" class="btn" routerLink="/asistencia">
+          <i class="bi bi-clipboard-check"></i> Tomar asistencia
         </a>
         <a *appHasRole="['estudiante']" class="btn" routerLink="/matriculas">
           <i class="bi bi-journal-plus"></i> Ir a matrículas
@@ -22,7 +25,8 @@
       </div>
     </article>
 
-    <app-curso-horario [cursoId]="c.id" [puedeGestionar]="puedeGestionar(c)" />
+    <!-- El horario lo ven todos, pero solo el administrador lo puede modificar -->
+    <app-curso-horario [cursoId]="c.id" [puedeGestionar]="esAdmin" />
 
     @if (alumnos$ | async; as alumnos) {
       <section class="tarjeta">

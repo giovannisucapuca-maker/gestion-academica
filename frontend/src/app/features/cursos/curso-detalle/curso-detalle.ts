@@ -24,6 +24,9 @@ export class CursoDetalle {
   private matriculaService = inject(MatriculaService);
   private auth = inject(AuthService);
 
+  // Configurar el curso (editar y armar su horario) es función SOLO del administrador
+  esAdmin = this.auth.tieneRol(['admin']);
+
   // shareReplay(1): curso$ se usa 2 veces (en el HTML y en alumnos$), pero la petición se hace UNA vez
   curso$: Observable<Curso> = this.route.paramMap.pipe(
     switchMap((params) => this.cursoService.obtener(Number(params.get('id')))),
@@ -32,12 +35,11 @@ export class CursoDetalle {
 
   // Encadenamos Observables: primero el curso → luego (si corresponde) sus alumnos
   alumnos$: Observable<Matricula[] | null> = this.curso$.pipe(
-    switchMap((curso) => (this.puedeGestionar(curso) ? this.matriculaService.listarPorCurso(curso.id) : of(null)))
+    switchMap((curso) => (this.puedeVerAlumnos(curso) ? this.matriculaService.listarPorCurso(curso.id) : of(null)))
   );
 
-  // Admin: siempre · Profesor: solo si es SU curso · Estudiante: nunca
-  // Se usa para ver la lista de alumnos y para gestionar el horario
-  puedeGestionar(curso: Curso): boolean {
+  // Lista de alumnos → Admin: siempre · Profesor: solo si es SU curso · Estudiante: nunca
+  puedeVerAlumnos(curso: Curso): boolean {
     const usuario = this.auth.usuario();
     if (usuario?.rol === 'admin') return true;
     return usuario?.rol === 'profesor' && Number(curso.profesor_id) === usuario.sub;

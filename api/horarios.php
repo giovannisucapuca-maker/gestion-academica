@@ -45,14 +45,6 @@ function buscar_curso(PDO $conexion, int $id): array
     return $curso;
 }
 
-// Admin: cualquier curso · Profesor: solo los suyos
-function exigir_gestion(array $curso, string $rol, int $miId): void
-{
-    if ($rol === "admin") return;
-    if ($rol === "profesor" && (int) $curso["profesor_id"] === $miId) return;
-    responder(403, ["mensaje" => "Solo puedes gestionar el horario de tus cursos"]);
-}
-
 switch ($metodo) {
     case "GET":
         // GET horarios.php?curso_id=N → horario de un curso (cualquier usuario logueado)
@@ -77,10 +69,10 @@ switch ($metodo) {
         responder(200, $stmt->fetchAll());
 
     case "POST":
-        exigir_rol($usuario, ["admin", "profesor"]);
+        // La configuración del horario es función SOLO del administrador
+        exigir_rol($usuario, ["admin"]);
         $d = leer_json();
         $curso = buscar_curso($conexion, (int) ($d["curso_id"] ?? 0));
-        exigir_gestion($curso, $rol, $miId);
 
         $dia    = (int) ($d["dia"] ?? 0);
         $inicio = normalizar_hora($d["hora_inicio"] ?? "");
@@ -133,15 +125,13 @@ switch ($metodo) {
         responder(201, $stmt->fetch());
 
     case "DELETE":
-        exigir_rol($usuario, ["admin", "profesor"]);
+        exigir_rol($usuario, ["admin"]);
         if (!$id) responder(400, ["mensaje" => "Falta el id del horario"]);
-        $stmt = $conexion->prepare(SELECT_HORARIOS . " WHERE h.id = ?");
+        $stmt = $conexion->prepare("SELECT id FROM horarios WHERE id = ?");
         $stmt->execute([$id]);
-        $horario = $stmt->fetch();
-        if (!$horario) {
+        if (!$stmt->fetch()) {
             responder(404, ["mensaje" => "Horario no encontrado"]);
         }
-        exigir_gestion($horario, $rol, $miId);
         $conexion->prepare("DELETE FROM horarios WHERE id = ?")->execute([$id]);
         responder(200, ["mensaje" => "Sesión de clase eliminada"]);
 

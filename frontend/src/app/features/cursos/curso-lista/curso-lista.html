@@ -1,6 +1,6 @@
 <div class="encabezado">
-  <p class="gris">Gestiona los cursos de la institución</p>
-  <a *appHasRole="['admin', 'profesor']" class="btn" routerLink="nuevo">
+  <p class="gris">Cursos de la institución</p>
+  <a *appHasRole="['admin']" class="btn" routerLink="nuevo">
     <i class="bi bi-plus-lg"></i> Nuevo curso
   </a>
 </div>
@@ -43,7 +43,7 @@
             <td>
               <div class="acciones">
                 <a class="btn btn-sm btn-outline" [routerLink]="[c.id]" title="Ver"><i class="bi bi-eye"></i></a>
-                <a *appHasRole="['admin', 'profesor']" class="btn btn-sm btn-outline" [routerLink]="[c.id, 'editar']" title="Editar">
+                <a *appHasRole="['admin']" class="btn btn-sm btn-outline" [routerLink]="[c.id, 'editar']" title="Editar">
                   <i class="bi bi-pencil"></i>
                 </a>
                 <button

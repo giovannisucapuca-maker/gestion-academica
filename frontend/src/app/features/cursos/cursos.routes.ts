@@ -10,7 +10,7 @@ export const CURSOS_ROUTES: Routes = [
     path: 'nuevo',
     component: CursoForm,
     canActivate: [roleGuard],
-    data: { roles: ['admin', 'profesor'] },
+    data: { roles: ['admin'] },   // crear cursos: solo el administrador
     title: 'Nuevo curso',
   },
   // :id es un PARÁMETRO: /cursos/1, /cursos/2...
@@ -19,7 +19,7 @@ export const CURSOS_ROUTES: Routes = [
     path: ':id/editar',
     component: CursoForm,   // el MISMO formulario sirve para crear y editar
     canActivate: [roleGuard],
-    data: { roles: ['admin', 'profesor'] },
+    data: { roles: ['admin'] },   // editar cursos: solo el administrador
     title: 'Editar curso',
   },
 ];
